@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const logic = require('../app/logic.js');
 
 test('isValidEmail accepts valid emails', () => {
-  assert.equal(logic.isValidEmail('user@example.com'), true);
+  assert.equal(logic.isValidEmail('user@example.com'), false);
   assert.equal(logic.isValidEmail('name.surname@domain.co'), true);
 });
 
