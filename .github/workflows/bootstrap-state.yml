@@ -1,0 +1,47 @@
+﻿name: Bootstrap Terraform State Backend
+
+on:
+  workflow_dispatch:
+    inputs:
+      bucket_name:
+        description: "Globally-unique S3 bucket name for Terraform state (e.g. greenfield-tfstate-yourname-1234)"
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+jobs:
+  bootstrap:
+    name: Create state bucket
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: github-actions-bootstrap-${{ github.run_id }}
+
+      - name: Create S3 bucket for Terraform state
+        run: |
+          BUCKET="${{ inputs.bucket_name }}"
+          REGION="${{ env.AWS_REGION }}"
+          if aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null; then
+            echo "Bucket $BUCKET already exists"
+          elif [ "$REGION" = "us-east-1" ]; then
+            aws s3api create-bucket --bucket "$BUCKET"
+          else
+            aws s3api create-bucket --bucket "$BUCKET" --create-bucket-configuration LocationConstraint="$REGION"
+          fi
+          aws s3api put-bucket-versioning --bucket "$BUCKET" --versioning-configuration Status=Enabled
+          aws s3api put-public-access-block --bucket "$BUCKET" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+          echo "State bucket ready: $BUCKET"
+          echo "### State backend ready" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Bucket: $BUCKET" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Versioning: Enabled" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Public access: Blocked" >> "$GITHUB_STEP_SUMMARY"

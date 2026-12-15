@@ -11,21 +11,6 @@ terraform {
       version = "~> 3.6"
     }
   }
-}
 
-provider "aws" {
-  region = var.aws_region
-
-  default_tags {
-    tags = {
-      Project     = var.project_name
-      Environment = var.environment
-      ManagedBy   = "Terraform"
-      Course      = "CNW2203"
-    }
-  }
-}
-
-resource "random_id" "suffix" {
-  byte_length = 4
+  backend "s3" {}
 }
