@@ -1,0 +1,107 @@
+﻿name: Deploy to AWS
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  deploy:
+    name: Provision and Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run application tests
+        run: node --test tests/logic.test.js
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+
+      - name: Terraform format check
+        working-directory: terraform
+        run: terraform fmt -check -recursive
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: github-actions-${{ github.run_id }}
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Terraform init
+        working-directory: terraform
+        run: terraform init -input=false
+
+      - name: Terraform validate
+        working-directory: terraform
+        run: terraform validate -no-color
+
+      - name: Terraform plan
+        working-directory: terraform
+        run: terraform plan -input=false -no-color -out=tfplan -var="aws_region=${{ env.AWS_REGION }}" -var="github_repository=${{ github.repository }}"
+
+      - name: Terraform apply
+        working-directory: terraform
+        run: terraform apply -input=false -auto-approve tfplan
+
+      - name: Capture Terraform outputs
+        id: tfout
+        working-directory: terraform
+        run: |
+          echo "bucket_name=$(terraform output -raw bucket_name)" >> "$GITHUB_OUTPUT"
+          echo "website_url=$(terraform output -raw website_url)" >> "$GITHUB_OUTPUT"
+
+      - name: Inject build version into app
+        run: |
+          VERSION="${GITHUB_SHA::7}"
+          sed -i "s/__APP_VERSION__/${VERSION}/g" app/index.html
+          echo "Injected version: ${VERSION}"
+
+      - name: Sync site to S3
+        run: |
+          aws s3 sync app/ "s3://${{ steps.tfout.outputs.bucket_name }}/" --delete --only-show-errors
+
+      - name: Smoke test deployed site
+        run: |
+          URL="${{ steps.tfout.outputs.website_url }}"
+          echo "Deployed URL: $URL"
+          sleep 10
+          curl --fail --retry 5 --retry-delay 5 --retry-connrefused "$URL" -o /tmp/site.html
+          grep -q "Greenfield Community Portal" /tmp/site.html
+          grep -q "${GITHUB_SHA::7}" /tmp/site.html
+          echo "Smoke test passed for $URL"
+
+      - name: Deployment summary
+        run: |
+          echo "### Deployment successful" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **URL:** ${{ steps.tfout.outputs.website_url }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Bucket:** ${{ steps.tfout.outputs.bucket_name }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Version:** ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Commit:** ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
