@@ -1,0 +1,196 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Greenfield Community Portal</title>
+  <meta name="description" content="Community information portal for announcements, resources, and updates.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Primary">
+      <a class="brand" href="#home" aria-label="Greenfield Community Portal home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span class="brand-name">Greenfield <em>Portal</em></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="nav-link active">Home</a></li>
+        <li><a href="#announcements" class="nav-link">Announcements</a></li>
+        <li><a href="#resources" class="nav-link">Resources</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="home" class="hero section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Your community, connected</p>
+          <h1>Information that brings <span class="highlight">people together.</span></h1>
+          <p class="lead">The Greenfield Community Portal is the official online hub for community news, public announcements, and shared resources. Stay informed, find what you need, and reach out &mdash; all in one place.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#announcements">See announcements</a>
+            <a class="btn btn-secondary" href="#resources">Browse resources</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><span class="stat-num" id="statAnnouncements">0</span><span class="stat-label">Announcements</span></div>
+            <div class="stat"><span class="stat-num" id="statResources">0</span><span class="stat-label">Resources</span></div>
+            <div class="stat"><span class="stat-num">24/7</span><span class="stat-label">Access</span></div>
+          </div>
+        </div>
+        <div class="hero-card" aria-hidden="true">
+          <div class="hero-card-inner">
+            <div class="card-badge">Live portal</div>
+            <h3>What's happening</h3>
+            <ul class="mini-feed" id="miniFeed"></ul>
+            <div class="card-footer-note">
+              <span class="dot"></span> Updated regularly by the community office
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0,40 C180,90 360,0 540,40 C720,80 900,90 1080,50 C1260,10 1380,30 1440,50 L1440,90 L0,90 Z" fill="var(--bg)"/></svg>
+      </div>
+    </section>
+
+    <section id="announcements" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Stay informed</p>
+            <h2>Announcements</h2>
+            <p class="section-lead">Official updates from the community office. Filter by category to find what matters to you.</p>
+          </div>
+          <div class="filter-group" role="group" aria-label="Filter announcements">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="news">News</button>
+            <button class="filter-btn" data-filter="events">Events</button>
+            <button class="filter-btn" data-filter="alerts">Alerts</button>
+          </div>
+        </div>
+        <div class="announcements-grid" id="announcementsGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <section id="resources" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Find what you need</p>
+            <h2>Community Resources</h2>
+            <p class="section-lead">Guides, forms, and helpful links for residents and community members.</p>
+          </div>
+          <div class="search-wrap">
+            <label class="sr-only" for="resourceSearch">Search resources</label>
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="resourceSearch" class="search-input" placeholder="Search resources..." autocomplete="off">
+          </div>
+        </div>
+        <div class="resources-grid" id="resourcesGrid">
+          <!-- Rendered by JS -->
+        </div>
+        <p class="empty-state" id="resourcesEmpty" hidden>No resources match your search.</p>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="container contact-grid">
+        <div class="contact-copy">
+          <p class="eyebrow">Get in touch</p>
+          <h2>Contact the Community Office</h2>
+          <p class="section-lead">Have a question, suggestion, or need assistance? Send us a message and we'll get back to you.</p>
+          <div class="contact-details">
+            <div class="contact-detail">
+              <span class="contact-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.7"/></svg>
+              </span>
+              <div><strong>Office</strong><p>Greenfield Community Centre, Main Hall</p></div>
+            </div>
+            <div class="contact-detail">
+              <span class="contact-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              </span>
+              <div><strong>Hours</strong><p>Mon &ndash; Fri, 8:00 AM &ndash; 5:00 PM</p></div>
+            </div>
+            <div class="contact-detail">
+              <span class="contact-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v12H4z"/><path d="M22 6l-10 7L2 6"/></svg>
+              </span>
+              <div><strong>Email</strong><p>office@greenfield.org</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="contact-form-wrap">
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="form-row">
+              <label for="name">Full name <span class="req">*</span></label>
+              <input type="text" id="name" name="name" required autocomplete="name" placeholder="Your name">
+              <p class="field-error" id="err-name" aria-live="polite"></p>
+            </div>
+            <div class="form-row">
+              <label for="email">Email address <span class="req">*</span></label>
+              <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
+              <p class="field-error" id="err-email" aria-live="polite"></p>
+            </div>
+            <div class="form-row">
+              <label for="topic">Topic</label>
+              <select id="topic" name="topic">
+                <option value="general">General inquiry</option>
+                <option value="announcement">Announcement suggestion</option>
+                <option value="resource">Resource request</option>
+                <option value="feedback">Feedback</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="message">Message <span class="req">*</span></label>
+              <textarea id="message" name="message" rows="4" required placeholder="How can we help?"></textarea>
+              <p class="field-error" id="err-message" aria-live="polite"></p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Send message</button>
+            <p class="form-note">* Required fields. This demo stores messages locally in your browser.</p>
+          </form>
+          <div class="form-success" id="formSuccess" hidden>
+            <div class="success-icon" aria-hidden="true">&#10003;</div>
+            <h3>Message received</h3>
+            <p>Thank you, <span id="successName"></span>. Your message has been recorded. The community office will follow up with you.</p>
+            <p class="success-meta" id="successMeta"></p>
+            <button class="btn btn-secondary" id="sendAnother" type="button">Send another message</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <div>
+          <p class="footer-name">Greenfield Community Portal</p>
+          <p class="footer-tag">A cloud-hosted community information service.</p>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <p class="version-badge" title="Application build identifier used to verify deployments">
+          Version: <span id="app-version" data-testid="app-version">__APP_VERSION__</span>
+        </p>
+        <p class="footer-copy">&copy; <span id="footerYear"></span> Greenfield Community Office. Built for CNW 2203 Cloud Computing.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
