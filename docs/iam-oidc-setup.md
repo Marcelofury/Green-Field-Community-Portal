@@ -27,14 +27,33 @@ Replace `123456789012` and `OWNER/REPO`. Restricts to `main` branch.
 ```
 
 ## 2) Minimum-ish permissions policy for this project (attach to the role)
-Tighten the Resource ARNs to your bucket once created if desired. For a student project this scoped set is reasonable.
+Covers the Terraform state bucket **and** the site bucket (prefix `greenfield-community-portal-*`). Replace `<STATE_BUCKET_NAME>` with your state bucket name.
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "S3BucketManagement",
+      "Sid": "StateBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketVersioning",
+        "s3:PutBucketVersioning",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:PutBucketPublicAccessBlock",
+        "s3:GetBucketLocation"
+      ],
+      "Resource": "arn:aws:s3:::<STATE_BUCKET_NAME>"
+    },
+    {
+      "Sid": "StateObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::<STATE_BUCKET_NAME>/*"
+    },
+    {
+      "Sid": "SiteS3BucketManagement",
       "Effect": "Allow",
       "Action": [
         "s3:CreateBucket",
@@ -60,13 +79,9 @@ Tighten the Resource ARNs to your bucket once created if desired. For a student 
       "Resource": "arn:aws:s3:::greenfield-community-portal-*"
     },
     {
-      "Sid": "S3ObjectManagement",
+      "Sid": "SiteS3Objects",
       "Effect": "Allow",
-      "Action": [
-        "s3:PutObject",
-        "s3:GetObject",
-        "s3:DeleteObject"
-      ],
+      "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
       "Resource": "arn:aws:s3:::greenfield-community-portal-*/*"
     }
   ]
@@ -75,7 +90,11 @@ Tighten the Resource ARNs to your bucket once created if desired. For a student 
 
 ## 3) GitHub repo settings
 - Secret: `AWS_ROLE_ARN` = `arn:aws:iam::123456789012:role/<your-role>`
+- Secret: `TF_STATE_BUCKET` = your globally-unique state bucket name (e.g. `greenfield-tfstate-yourname-1234`)
 - Variable (optional): `AWS_REGION` = `us-east-1`
+
+## 4) One-time bootstrap (creates the Terraform state bucket)
+After secrets are set, run the **"Bootstrap Terraform State Backend"** workflow in GitHub Actions (Actions tab -> select it -> Run workflow) and enter the same bucket name you put in `TF_STATE_BUCKET`. This creates a versioned, private S3 bucket for Terraform state. (You can also create it manually in AWS console; ensure versioning on & public access blocked.)
 
 ## 4) How to show OIDC evidence
 - Screenshot IAM OIDC provider (`token.actions.githubusercontent.com`).
