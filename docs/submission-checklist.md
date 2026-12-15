@@ -5,7 +5,7 @@ Use this checklist to collect what the exam asks for.
 ## Required submission items
 - [x] GitHub repository URL — https://github.com/Marcelofury/Green-Field-Community-Portal
 - [x] Deployed application URL — http://greenfield-community-portal-3304ab46.s3-website-us-east-1.amazonaws.com
-- [x] Technical report — completed in `docs/report.md` and exported to `docs/report.pdf`
+- [x] Technical report — completed in `docs/report.md`, exported to `docs/report.pdf`, and supplied as editable `docs/report.docx` with screenshot slots
 - [x] Cloud architecture diagram + explanation — `docs/architecture.svg` / `docs/architecture.md`
 - [x] Evidence of Terraform `fmt`, `validate`, `plan`, and successful `apply` — `docs/evidence.md` and Actions run [49536029567](https://github.com/Marcelofury/Green-Field-Community-Portal/actions/runs/49536029567)
 - [ ] Screenshots of AWS account profile and other evidence of AWS resources created (S3 bucket, website hosting config, bucket policy, IAM OIDC provider/role) — list in `docs/evidence.md`

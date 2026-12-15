@@ -2,8 +2,8 @@
 
 ## Links
 
-- Repository: https://github.com/Marcelofury/Green-Field-Community-Portal
-- Live application: http://greenfield-community-portal-3304ab46.s3-website-us-east-1.amazonaws.com
+- Repository: [Marcelofury/Green-Field-Community-Portal](https://github.com/Marcelofury/Green-Field-Community-Portal)
+- Live application: [Greenfield Community Portal](http://greenfield-community-portal-3304ab46.s3-website-us-east-1.amazonaws.com)
 
 ## GitHub Actions
 

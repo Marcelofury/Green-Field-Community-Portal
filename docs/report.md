@@ -2,8 +2,8 @@
 
 > **Course:** CNW 2203 Cloud Computing Project Examination (Sep–Dec 2026)  
 > **Student:** Butera Marcel  |  **Student ID / Registration No.:** SEP24/BSE/4705CCR/F  |  **Date:** 15 Dec 2026  
-> **Repository:** https://github.com/Marcelofury/Green-Field-Community-Portal  
-> **Live application:** http://greenfield-community-portal-3304ab46.s3-website-us-east-1.amazonaws.com
+> **Repository:** [github.com/Marcelofury/Green-Field-Community-Portal](https://github.com/Marcelofury/Green-Field-Community-Portal)  
+> **Live application:** [greenfield-community-portal-3304ab46.s3-website-us-east-1.amazonaws.com](http://greenfield-community-portal-3304ab46.s3-website-us-east-1.amazonaws.com)
 
 ## Executive Summary
 
@@ -251,12 +251,12 @@ The project also highlights practical engineering lessons: IAM trust claims must
 
 ## References
 
-- HashiCorp Terraform AWS Provider documentation: https://registry.terraform.io/providers/hashicorp/aws/latest/docs
-- AWS Amazon S3 Static Website Hosting: https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html
-- AWS IAM OIDC identity providers: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html
-- GitHub Configuring OpenID Connect in Amazon Web Services: https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services
-- GitHub `configure-aws-credentials` action: https://github.com/aws-actions/configure-aws-credentials
-- Node.js built-in test runner: https://nodejs.org/api/test.html
+- HashiCorp Terraform AWS Provider documentation: [Terraform AWS Provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)
+- AWS Amazon S3 Static Website Hosting: [S3 Website Hosting](https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html)
+- AWS IAM OIDC identity providers: [IAM OIDC Providers](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html)
+- GitHub Configuring OpenID Connect in Amazon Web Services: [GitHub OIDC for AWS](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services)
+- GitHub `configure-aws-credentials` action: [configure-aws-credentials](https://github.com/aws-actions/configure-aws-credentials)
+- Node.js built-in test runner: [Node.js test runner](https://nodejs.org/api/test.html)
 
 ## Appendix A — Evidence Index
 
@@ -264,8 +264,8 @@ Detailed links and results are maintained in `docs/evidence.md`.
 
 | Item | Evidence |
 |---|---|
-| Repository | https://github.com/Marcelofury/Green-Field-Community-Portal |
-| Live URL | http://greenfield-community-portal-3304ab46.s3-website-us-east-1.amazonaws.com |
+| Repository | [GitHub repository](https://github.com/Marcelofury/Green-Field-Community-Portal) |
+| Live URL | [Live application](http://greenfield-community-portal-3304ab46.s3-website-us-east-1.amazonaws.com) |
 | Successful automatic deployment proof | Run `49536029567` |
 | CI pass for that push | Run `49536029654` |
 | Controlled failure | Run `49535822444`, branch `controlled-failure-test`, commit `adbd11a` |
