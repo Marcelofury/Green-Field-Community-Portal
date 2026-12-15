@@ -3,7 +3,7 @@
 A cloud-hosted community information portal built for the CNW 2203 project examination. The application is a static web site deployed to AWS S3 (static website hosting), provisioned with Terraform, and delivered through a GitHub Actions CI/CD pipeline using OIDC for secure AWS authentication.
 
 ## Live Application
-- **Deployed URL:** _add your S3 website endpoint here after first deploy_
+- **Deployed URL:** http://greenfield-community-portal-3304ab46.s3-website-us-east-1.amazonaws.com
 - **Version marker:** the footer shows the deployed Git commit short SHA (injected at deploy time).
 
 ## Features
@@ -64,7 +64,7 @@ terraform output website_url      # get the deployed URL
 ```
 To destroy: `terraform destroy`.
 
-> **State:** `terraform.tfstate` is git-ignored and must never be committed (it may contain sensitive values). For a team/production setup use a remote backend (e.g. S3 + DynamoDB lock).
+> **State:** `terraform.tfstate` is git-ignored and must never be committed. This project uses a private, versioned S3 bucket as the Terraform backend via `TF_STATE_BUCKET`.
 
 ## CI/CD Setup (GitHub Actions + AWS OIDC)
 1. **Create an AWS IAM OIDC identity provider** for GitHub (if not already present):
@@ -86,9 +86,12 @@ To destroy: `terraform destroy`.
    }
    ```
 3. **Add GitHub repository secrets/variables:**
-   - Secret `AWS_ROLE_ARN`: the role ARN to assume
-   - (Optional) Variable `AWS_REGION`: defaults to `us-east-1`
+   - Secret `AWS_ROLE_ARN`: the IAM role ARN to assume, for example `arn:aws:iam::<ACCOUNT_ID>:role/GreenfieldGitHubActionsRole`
+   - Secret `TF_STATE_BUCKET`: private, versioned S3 bucket used for Terraform state
+   - Variable `AWS_REGION`: `us-east-1`
 4. Push to `main` — the deploy workflow runs tests, provisions infra via Terraform, injects the commit SHA as the version, syncs `app/` to S3, and smoke-tests the live URL.
+
+The role trust policy should restrict `token.actions.githubusercontent.com:sub` to this repository and `main`. New repositories may use immutable subject claims containing owner/repository IDs; include both legacy and immutable subject formats for compatibility.
 
 No permanent AWS access keys are stored in GitHub.
 

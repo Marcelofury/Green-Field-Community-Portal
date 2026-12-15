@@ -1,8 +1,9 @@
-﻿# Greenfield Community Portal — Technical Report (Draft)
+﻿# Greenfield Community Portal — Technical Report
 
 > **Course:** CNW 2203 Cloud Computing Project Examination (Sep–Dec 2026)  
 > **Student:** [Your Name]  |  **ID:** [Your ID]  |  **Date:** 15 Dec 2026  
-> **Repo:** [GitHub URL]  |  **Live URL:** [S3 website endpoint]
+> **Repo:** https://github.com/Marcelofury/Green-Field-Community-Portal  
+> **Live URL:** http://greenfield-community-portal-3304ab46.s3-website-us-east-1.amazonaws.com
 
 ## 1. Project Background
 A small organisation needs an online portal to publish information, announcements, and resources. The organisation requires cloud hosting and a deployment process that minimises manual intervention, reduces deployment errors, and delivers updates consistently. This project implements a working prototype: a static community portal hosted on AWS S3, provisioned with Terraform, and deployed automatically via GitHub Actions.
@@ -42,7 +43,7 @@ See `docs/architecture.svg` / `docs/architecture.md`. Flow: Developer pushes to 
   - `terraform validate` — checks configuration is syntactically/structurally valid.
   - `terraform plan -out=tfplan` — previews changes against real state without modifying resources.
   - `terraform apply tfplan` — applies the approved plan to create/update infrastructure.
-- **State management:** Terraform state maps config to real resources and stores sensitive values. The local `terraform.tfstate`/backup are **git-ignored** and must never be pushed to a public repo. For production/team use, a remote backend (S3 + DynamoDB state locking) would be configured; this prototype uses local state for simplicity (documented trade-off).
+- **State management:** Terraform state maps config to real resources and stores sensitive values. The local `terraform.tfstate`/backup are **git-ignored** and must never be pushed to a public repo. This deployment uses a private, versioned S3 bucket as the Terraform remote backend; the bucket name is supplied by the `TF_STATE_BUCKET` GitHub secret and passed through `terraform init -backend-config=...` in the deploy workflow.
 
 ### 4.3 CI/CD (GitHub Actions)
 - **CI (`ci.yml`, pushes/PRs):** checkout -> Node 20 -> `node --test` -> setup Terraform -> `terraform fmt -check` -> `terraform init -backend=false` -> `terraform validate`. Fails on test/format/validation errors.
@@ -52,7 +53,7 @@ See `docs/architecture.svg` / `docs/architecture.md`. Flow: Developer pushes to 
 ## 5. Testing and Verification
 - **Automated tests:** `tests/logic.test.js` (Node built-in runner) covers email validation, form validation, announcement filtering, resource search, and version formatting. All pass locally and in CI.
 - **Deployment verification:** smoke test curls the live endpoint and asserts the portal title and commit SHA are present.
-- **Controlled failure test:** [Describe the failure you introduced, e.g., changed an expected value in `logic.test.js` / broke `terraform fmt`], pushed on a branch — CI failed at the test/format step; deployment did not run. Fix restored a green run. (Attach screenshots.)
+- **Controlled failure test:** a deliberately failing assertion was introduced on a non-main branch, causing the CI workflow to fail at `node --test`. The failure was detected before deployment because the deploy workflow only runs on `main`. The result is recorded in `docs/evidence.md`.
 - **Manual checks:** responsive layout, nav/filter/search/form behaviour verified in browser.
 
 ## 6. Security
@@ -68,8 +69,9 @@ See `docs/architecture.svg` / `docs/architecture.md`. Flow: Developer pushes to 
 
 ## 8. Challenges and Lessons Learned
 - S3 website endpoints are HTTP (not HTTPS); production would front with CloudFront + ACM for TLS (trade-off noted).
-- OIDC trust policy must exactly match repo/branch subject claims; misconfiguration yields AccessDenied (resolved by verifying provider audience and subject).
-- Terraform state must be protected; highlighted need for remote backend + locking in real teams.
+- OIDC trust policy must match the repository subject claim. GitHub repositories using immutable subject claims include owner/repository IDs; the final trust policy accepts both legacy and immutable subjects for this repository.
+- AWS IAM permissions for the S3 provider must include bucket configuration read actions such as `s3:GetBucketCORS` and `s3:GetAccelerateConfiguration`; these were added after Terraform apply/plan exposed AccessDenied errors.
+- Terraform state must be protected; a private, versioned S3 remote backend was configured.
 - Keeping the app static simplified deployment and reduced attack surface.
 
 ## 9. Conclusion
